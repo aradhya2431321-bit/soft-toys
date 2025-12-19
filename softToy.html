@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KA Soft Toys — Cuddly Store</title>
+  <style>
+    :root{--pink:#ff6fb5;--accent:#ffd1e8;--bg:#fffafc;--muted:#666;--card:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;background:linear-gradient(180deg,var(--bg),#fff);color:#222}
+    header{position:sticky;top:0;background:rgba(255,255,255,0.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;padding:12px 20px;z-index:40;box-shadow:0 2px 10px rgba(18,18,20,0.04)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--pink),#ffd1e8);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:20px}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:#333;text-decoration:none;font-weight:600;padding:8px 10px;border-radius:10px}
+    .cta{background:var(--pink);color:#fff;padding:8px 12px;border-radius:12px;text-decoration:none}
+
+    /* layout */
+    .container{max-width:1150px;margin:22px auto;padding:0 18px}
+    .hero{display:flex;gap:20px;align-items:center;padding:18px;border-radius:18px}
+    .hero-left{flex:1}
+    .hero-right{flex:1;display:flex;justify-content:center}
+    .hero h1{font-size:34px;margin:6px 0}
+    .hero p{color:var(--muted);margin:6px 0 12px}
+    .searchbar{display:flex;gap:8px}
+    .searchbar input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid #eee}
+    .searchbar button{padding:10px 12px;border-radius:12px;border:none;background:#fff;box-shadow:0 4px 12px rgba(18,18,20,0.03);cursor:pointer}
+
+    /* grid */
+    .controls{display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 8px 28px rgba(18,18,20,0.04);display:flex;flex-direction:column;transition:transform .18s}
+    .card:hover{transform:translateY(-6px)}
+    .card img{width:100%;height:220px;object-fit:cover;border-radius:10px}
+    .card h3{font-size:16px;margin:10px 0 6px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+    .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .price{font-weight:800}
+    .btn{padding:8px 10px;border-radius:10px;border:none;cursor:pointer}
+    .btn-primary{background:var(--pink);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid #eee}
+
+    /* cart sidebar */
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:#fff;color:var(--pink);border-radius:50%;padding:4px 7px;border:2px solid var(--pink);font-weight:800;font-size:12px}
+    .cart-panel{position:fixed;right:18px;top:76px;width:360px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(18,18,20,0.12);padding:12px;z-index:60;display:none;flex-direction:column;gap:12px}
+    .cart-item{display:flex;gap:10px;align-items:center}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .qty{display:flex;gap:6px;align-items:center}
+
+    /* signup modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,12,0.45);z-index:80}
+    .modal .panel{background:#fff;padding:18px;border-radius:14px;max-width:720px;width:94%;display:flex;gap:18px}
+
+    footer{padding:18px;background:transparent;text-align:center;color:#777;margin-top:30px}
+
+    /* tiny helpers */
+    .badge{background:var(--accent);padding:6px 8px;border-radius:10px;font-weight:700;color:#6a0033}
+
+    /* responsive tweaks */
+    @media (max-width:900px){
+      .hero{flex-direction:column}
+      .card img{height:180px}
+      .modal .panel{flex-direction:column}
+      .cart-panel{right:8px;left:8px;top:80px}
+    }
+
+    /* subtle animations */
+    .fadein{animation:fadeIn .28s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">KA</div>
+      <div>
+        <div style="font-weight:800">KA Soft Toys</div>
+        <div style="font-size:12px;color:var(--muted)">Cute • Kawaii • Huggable</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#gallery">Shop</a>
+      <a id="signupBtn" style="cursor:pointer">Sign up</a>
+      <a class="cta" id="openCartBtn" style="cursor:pointer">Cart <span class="cart-count" id="cartCount">0</span></a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-left">
+        <h1>Bahut cute soft toys — cuddly, colorful & handcrafted</h1>
+        <p>Thousands of smiles, now in plush. Add to cart, sign up, and checkout — sab kuch yahin.</p>
+        <div class="searchbar">
+          <input id="searchInput" placeholder="Search plushies, teddy, bunny..." />
+          <button onclick="applySearch()" class="btn btn-ghost">Search</button>
+        </div>
+        <div style="margin-top:12px;color:var(--muted)">Free shipping over ₹999 • 30-day returns</div>
+      </div>
+      <div class="hero-right">
+        <img src="https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=900&q=80" alt="hero plush" style="width:420px;height:300px;object-fit:cover;border-radius:16px;box-shadow:0 12px 30px rgba(255,111,181,0.08)"/>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="controls">
+        <div><strong id="resultsLabel">All Plushies</strong> <span class="badge" id="totalCount">0</span></div>
+        <div>
+          <select id="sort" onchange="applySort()">
+            <option value="popular">Sort: Popular</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" id="products"></div>
+    </section>
+
+    <footer>
+      © KA Soft Toys — Made with ❤️ Cute plush for every age
+    </footer>
+  </main>
+
+  <!-- Cart panel -->
+  <div class="cart-panel fadein" id="cartPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Your Cart</strong>
+      <div style="font-size:13px;color:var(--muted)" id="cartTotal">₹0</div>
+    </div>
+    <div id="cartItems" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-top:6px"></div>
+    <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+      <button class="btn btn-ghost" onclick="clearCart()">Clear</button>
+      <button class="btn btn-primary" onclick="checkout()">Checkout</button>
+    </div>
+  </div>
+
+  <!-- Signup modal -->
+  <div class="modal" id="modal">
+    <div class="panel">
+      <div style="flex:1">
+        <h3>Create account</h3>
+        <p style="color:var(--muted)">Sign up to save your cart and get special offers.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <input id="name" placeholder="Your name" />
+          <input id="email" placeholder="Email" />
+          <input id="pass" type="password" placeholder="Password" />
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="signup()">Create</button>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center">
+        <img src="https://images.unsplash.com/photo-1613966548313-72e6da9d3d92?auto=format&fit=crop&w=700&q=80" style="width:260px;height:260px;object-fit:cover;border-radius:12px"/>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Product data (many cute plush images)
+    const products = [
+      {id:1,title:'Kawaii Fat Cat',price:549,img:'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=800&q=80',desc:'Soft and squishy cat plush, perfect for hugs.'},
+      {id:2,title:'Fluffy Bunny',price:699,img:'https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=800&q=80',desc:'Pastel bunny with extra fluffy fur.'},
+      {id:3,title:'Chubby Panda',price:749,img:'https://images.unsplash.com/photo-1583511655552-46b5f6a0d7d4?auto=format&fit=crop&w=800&q=80',desc:'Cute panda, great for nursery decor.'},
+      {id:4,title:'Tiny Dino',price:349,img:'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=800&q=80',desc:'Adorable mini dinosaur plush for kids.'},
+      {id:5,title:'Giant Unicorn',price:1499,img:'https://images.unsplash.com/photo-1547555992-707d0b6f9b11?auto=format&fit=crop&w=800&q=80',desc:'Oversized dreamy unicorn — perfect cuddle buddy.'},
+      {id:6,title:'Mini Farm Pack',price:299,img:'https://images.unsplash.com/photo-1603316738968-2f6f1c8b50b5?auto=format&fit=crop&w=800&q=80',desc:'Set of tiny farm animal plush keychains.'},
+      {id:7,title:'Sleepy Sloth',price:629,img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',desc:'Slow and cute sloth plush.'},
+      {id:8,title:'Puppy Love',price:579,img:'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=800&q=80',desc:'Floppy eared puppy plush.'},
+      {id:9,title:'Mermaid Doll',price:899,img:'https://images.unsplash.com/photo-1542365887-5a9f6b5b1c70?auto=format&fit=crop&w=800&q=80',desc:'Magical mermaid with sparkly tail.'},
+      {id:10,title:'Cloud Bear',price:799,img:'https://images.unsplash.com/photo-1603011812527-23f1f6f6bb3e?auto=format&fit=crop&w=800&q=80',desc:'Soft bear that looks like a cloud.'},
+      {id:11,title:'Rainbow Worm',price:349,img:'https://images.unsplash.com/photo-1612197523391-4a0f2a5f3b1e?auto=format&fit=crop&w=800&q=80',desc:'Colorful worm plush.'},
+      {id:12,title:'Naptime Koala',price:699,img:'https://images.unsplash.com/photo-1587032344082-4f0b2a5b6f94?auto=format&fit=crop&w=800&q=80',desc:'Koala for cozy naps.'},
+      {id:13,title:'Starry Fox',price:549,img:'https://images.unsplash.com/photo-1525253086316-d0c936c814f8?auto=format&fit=crop&w=800&q=80',desc:'Tiny fox with embroidered stars.'},
+      {id:14,title:'Pastel Elephant',price:899,img:'https://images.unsplash.com/photo-1600566751745-2a7f0f6c008b?auto=format&fit=crop&w=800&q=80',desc:'Gentle pastel elephant.'},
+      {id:15,title:'Cupcake Mouse',price:299,img:'https://images.unsplash.com/photo-1560807707-8cc77767d783?auto=format&fit=crop&w=800&q=80',desc:'Sweet mouse with cupcake hat.'},
+      {id:16,title:'Adventure Bear',price:999,img:'https://images.unsplash.com/photo-1505852679233-d9fd70aff56d?auto=format&fit=crop&w=800&q=80',desc:'Explorer bear with tiny backpack.'},
+      {id:17,title:'Galaxy Bunny',price:1299,img:'https://images.unsplash.com/photo-1513938709626-033611b8cc03?auto=format&fit=crop&w=800&q=80',desc:'Cosmic plush with glittery fabric.'},
+      {id:18,title:'Peekaboo Chick',price:249,img:'https://images.unsplash.com/photo-1508614999368-926005129d4f?auto=format&fit=crop&w=800&q=80',desc:'Little chick perfect as a gift.'}
+    ];
+
+    // render
+    const grid = document.getElementById('products');
+    const totalCount = document.getElementById('totalCount');
+    function render(list){
+      grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div');card.className='card fadein';
+        card.innerHTML = `
+          <img loading="lazy" src="${p.img}" alt="${p.title}" />
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+          <div class="price-row">
+            <div class="price">₹${p.price}</div>
+            <div>
+              <button class="btn btn-ghost" onclick='quickView(${p.id})'>Quick</button>
+              <button class="btn btn-primary" onclick='addToCart(${p.id})'>Add to cart</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      })
+      totalCount.innerText = list.length;
+    }
+    render(products);
+
+    // search & sort
+    function applySearch(){
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = q ? products.filter(p=> (p.title+' '+p.desc).toLowerCase().includes(q)) : products;
+      render(filtered);
+    }
+    function applySort(){
+      const v = document.getElementById('sort').value;
+      let copy = [...products];
+      if(v==='low') copy.sort((a,b)=>a.price-b.price);
+      if(v==='high') copy.sort((a,b)=>b.price-a.price);
+      render(copy);
+    }
+
+    // modal
+    function quickView(id){
+      const p = products.find(x=>x.id===id);
+      alert(p.title + '\n\n' + p.desc + '\n\nPrice: ₹' + p.price + '\n\n(Use Add to cart to add)');
+    }
+
+    // Cart using localStorage
+    const CART_KEY = 'ka_cart_v1';
+    function getCart(){
+      try{ return JSON.parse(localStorage.getItem(CART_KEY)) || {}; }catch(e){return {}} }
+    function saveCart(cart){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartUI(); }
+
+    function addToCart(id){
+      const cart = getCart();
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart(cart);
+      toast('Added to cart');
+    }
+
+    function updateCartUI(){
+      const cart = getCart();
+      const itemsDiv = document.getElementById('cartItems');
+      itemsDiv.innerHTML='';
+      let total = 0, count=0;
+      for(const key in cart){
+        const qty = cart[key];
+        const p = products.find(x=>x.id==key);
+        if(!p) continue;
+        count += qty; total += p.price*qty;
+        const div = document.createElement('div');div.className='cart-item';
+        div.innerHTML = `
+          <img src="${p.img}" />
+          <div style=\"flex:1\"> <div style=\"font-weight:700\">${p.title}</div> <div style=\"color:var(--muted)\">₹${p.price} x ${qty}</div></div>
+          <div class=\"qty\"> <button onclick=\"changeQty(${p.id}, -1)\">-</button> <div style=\"min-width:28px;text-align:center\">${qty}</div> <button onclick=\"changeQty(${p.id}, 1)\">+</button> </div>
+        `;
+        itemsDiv.appendChild(div);
+      }
+      document.getElementById('cartCount').innerText = count;
+      document.getElementById('cartTotal').innerText = '₹' + total;
+      if(count===0) itemsDiv.innerHTML = '<div style="color:var(--muted);padding:10px;text-align:center">Your cart is empty</div>';
+    }
+
+    function changeQty(id, delta){
+      const cart = getCart();
+      cart[id] = (cart[id] || 0) + delta;
+      if(cart[id] <= 0) delete cart[id];
+      saveCart(cart);
+    }
+
+    function clearCart(){ localStorage.removeItem(CART_KEY); updateCartUI(); }
+
+    function checkout(){
+      const cart = getCart();
+      if(Object.keys(cart).length===0){ alert('Cart is empty'); return; }
+      const user = JSON.parse(localStorage.getItem('ka_user')||'null');
+      if(!user){ if(confirm('Please sign up or login to continue. Open signup?')) openModal(); return; }
+      alert('Checkout simulated. Thank you, '+user.name+'!');
+      clearCart();
+    }
+
+    // Cart panel toggle
+    const cartPanel = document.getElementById('cartPanel');
+    document.getElementById('openCartBtn').addEventListener('click', ()=>{
+      if(cartPanel.style.display==='flex') cartPanel.style.display='none'; else { updateCartUI(); cartPanel.style.display='flex'; }
+    });
+
+    // signup
+    const modal = document.getElementById('modal');
+    document.getElementById('signupBtn').addEventListener('click', openModal);
+    function openModal(){ modal.style.display='flex'; }
+    function closeModal(){ modal.style.display='none'; }
+    function signup(){
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('pass').value;
+      if(!name||!email||!pass){ alert('Please fill all fields'); return; }
+      localStorage.setItem('ka_user', JSON.stringify({name,email}));
+      closeModal();
+      toast('Account created — '+name);
+    }
+
+    // tiny toast
+    function toast(msg){
+      const t = document.createElement('div'); t.innerText = msg; t.style= 'position:fixed;left:50%;transform:translateX(-50%);bottom:30px;background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:999';
+      document.body.appendChild(t); setTimeout(()=>t.style.opacity=1,10); setTimeout(()=>t.remove(),1800);
+    }
+
+    // init
+    updateCartUI();
+
+    // close modal on background click
+    modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
+
+    // small accessibility: allow Enter in search
+    document.getElementById('searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter') applySearch(); });
+  </script>
+</body>
+</html>
